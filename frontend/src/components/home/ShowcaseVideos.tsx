@@ -136,7 +136,7 @@ const ShowcaseVideos = () => {
       {/* SECTION 1: Video Page 1 */}
       <section className="relative w-full h-screen flex items-center justify-center overflow-hidden">
         <video 
-          src="/vid1.mp4" 
+          src={`${import.meta.env.BASE_URL}vid1.mp4`} 
           autoPlay 
           loop 
           muted 
@@ -194,7 +194,7 @@ const ShowcaseVideos = () => {
       {/* SECTION 3: Video Page 2 */}
       <section className="relative w-full h-screen flex items-center justify-center overflow-hidden">
         <video 
-          src="/vid2.mp4" 
+          src={`${import.meta.env.BASE_URL}vid2.mp4`} 
           autoPlay 
           loop 
           muted 
@@ -266,7 +266,7 @@ const ShowcaseVideos = () => {
             className="w-full h-full relative rounded-2xl overflow-hidden shadow-2xl shadow-primary/20"
           >
             <video 
-              src="/vid3.mp4" 
+              src={`${import.meta.env.BASE_URL}vid3.mp4`} 
               autoPlay 
               loop 
               muted 
@@ -358,7 +358,7 @@ const ShowcaseVideos = () => {
             className="w-full h-full relative rounded-2xl overflow-hidden shadow-2xl shadow-primary/20"
           >
             <video 
-              src="/vid44.mp4" 
+              src={`${import.meta.env.BASE_URL}vid44.mp4`} 
               autoPlay 
               loop 
               muted 

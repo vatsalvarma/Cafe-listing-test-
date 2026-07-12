@@ -38,7 +38,7 @@ const Hero = () => {
         <div className="absolute inset-0 bg-dark-900/70 z-10"></div>
         <div className="absolute inset-0 bg-gradient-to-t from-dark-900 via-dark-900/60 to-dark-900/30 z-10"></div>
         <video 
-          src="/cafe.mp4" 
+          src={`${import.meta.env.BASE_URL}cafe.mp4`} 
           autoPlay 
           loop 
           muted 
