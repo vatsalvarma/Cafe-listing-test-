@@ -18,4 +18,7 @@ public class ListingDTO {
     private Boolean isVerified;
     private Boolean isPremium;
     private String status;
+    private com.vasavi.cafe.entity.City city;
+    private com.vasavi.cafe.entity.Category category;
+    private String primaryImageUrl;
 }

@@ -69,6 +69,7 @@ public class ListingService {
                     .orElseGet(() -> {
                         Category newCat = new Category();
                         newCat.setName(listingDTO.getCategory().getName());
+                        newCat.setSlug(listingDTO.getCategory().getName().toLowerCase().replace(" ", "-"));
                         return categoryRepository.save(newCat);
                     });
             listing.setCategory(category);

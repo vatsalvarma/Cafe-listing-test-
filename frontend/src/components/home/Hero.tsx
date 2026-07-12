@@ -1,58 +1,29 @@
 import { useEffect, useRef } from 'react';
-import { motion, useScroll, useTransform } from 'framer-motion';
-import { Search, MapPin, TrendingUp, ChevronRight } from 'lucide-react';
+import { Search, MapPin, Star, Coffee, ChevronDown } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import gsap from 'gsap';
 
 const Hero = () => {
   const heroRef = useRef<HTMLDivElement>(null);
   const textRef = useRef<HTMLDivElement>(null);
   
-  const { scrollY } = useScroll();
-  const y = useTransform(scrollY, [0, 1000], [0, 400]);
-  const opacity = useTransform(scrollY, [0, 500], [1, 0]);
-
   useEffect(() => {
     const ctx = gsap.context(() => {
-      gsap.from('.hero-badge', {
-        y: 30,
-        opacity: 0,
-        duration: 1,
-        ease: 'power3.out',
-        delay: 0.2
-      });
-      
-      gsap.from('.hero-title-line', {
-        y: 50,
-        opacity: 0,
-        duration: 1,
-        stagger: 0.15,
-        ease: 'power4.out',
-        delay: 0.4
-      });
-      
-      gsap.from('.hero-subtitle', {
-        y: 20,
-        opacity: 0,
-        duration: 1,
-        ease: 'power3.out',
-        delay: 0.8
-      });
-      
-      gsap.from('.search-bar', {
-        scale: 0.95,
-        opacity: 0,
-        duration: 1,
-        ease: 'elastic.out(1, 0.5)',
-        delay: 1
-      });
-      
-      gsap.from('.category-chip', {
+      gsap.from('.hero-anim', {
         y: 20,
         opacity: 0,
         duration: 0.8,
         stagger: 0.1,
         ease: 'power3.out',
-        delay: 1.2
+        delay: 0.2
+      });
+      
+      gsap.from('.search-bar', {
+        scale: 0.95,
+        opacity: 0,
+        duration: 0.8,
+        ease: 'elastic.out(1, 0.5)',
+        delay: 0.6
       });
     }, heroRef);
     
@@ -60,79 +31,122 @@ const Hero = () => {
   }, []);
 
   return (
-    <div ref={heroRef} className="relative min-h-screen flex items-center justify-center overflow-hidden pt-20">
+    <div ref={heroRef} className="relative h-screen flex flex-col items-center justify-center overflow-hidden pt-16">
+      
       {/* Background Video */}
-      <motion.div 
-        className="absolute inset-0 z-0"
-        style={{ y, opacity }}
-      >
-        <div className="absolute inset-0 bg-dark-900/60 z-10"></div>
-        <div className="absolute inset-0 bg-gradient-to-t from-dark-900 via-dark-900/40 to-transparent z-10"></div>
-        {/* Placeholder for Cinematic Video - Using a high quality image as fallback */}
-        <img 
-          src="https://images.unsplash.com/photo-1554118811-1e0d58224f24?q=80&w=2500&auto=format&fit=crop" 
-          alt="Premium Cafe Interior" 
-          className="w-full h-full object-cover"
-        />
-        
-        {/* Floating Particles Overlay */}
-        <div className="absolute inset-0 z-10 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-20 mix-blend-overlay"></div>
-      </motion.div>
+      <div className="absolute inset-0 z-0">
+        <div className="absolute inset-0 bg-dark-900/70 z-10"></div>
+        <div className="absolute inset-0 bg-gradient-to-t from-dark-900 via-dark-900/60 to-dark-900/30 z-10"></div>
+        <video 
+          src="/cafe.mp4" 
+          autoPlay 
+          loop 
+          muted 
+          playsInline
+          className="w-full h-full object-cover pointer-events-none"
+        />        
+      </div>
 
-      <div className="relative z-20 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col items-center text-center">
+      <div className="relative z-20 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col items-center text-center h-full justify-center">
         
-        <div className="hero-badge inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/5 border border-white/10 backdrop-blur-md mb-8">
-          <span className="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
-          <span className="text-xs font-medium text-gray-300 tracking-wider uppercase">Premium SaaS Marketplace</span>
+        {/* Top Badge */}
+        <div className="hero-anim flex flex-col items-center mb-4">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/20 mb-2">
+            <Star size={12} className="text-yellow-400 fill-yellow-400" />
+            <span className="text-[10px] sm:text-xs font-bold text-yellow-400 uppercase tracking-wider">Premium Marketplace</span>
+          </div>
+          <p className="text-xs text-gray-300 font-medium">4.9 Rating • Trusted by 18,000+ Investors</p>
         </div>
 
-        <div ref={textRef} className="mb-6 perspective-1000">
-          <h1 className="text-5xl md:text-7xl lg:text-8xl font-bold font-display tracking-tighter text-white drop-shadow-2xl">
-            <div className="hero-title-line overflow-hidden py-2">Buy & Sell</div>
-            <div className="hero-title-line overflow-hidden text-transparent bg-clip-text bg-gradient-to-r from-primary via-accent to-primary py-2">
+        {/* Title */}
+        <div ref={textRef} className="hero-anim mb-6 perspective-1000">
+          <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold font-display tracking-tighter text-white drop-shadow-2xl leading-[1.05]">
+            <div className="overflow-hidden">BUY & SELL</div>
+            <div className="overflow-hidden text-transparent bg-clip-text bg-gradient-to-r from-primary via-accent to-primary">
               Premium Cafes
             </div>
           </h1>
         </div>
 
-        <p className="hero-subtitle text-lg md:text-xl text-gray-300 max-w-2xl mb-12 font-light">
-          The world's most exclusive marketplace for acquiring profitable cafes, restaurants, and commercial food franchises.
-        </p>
-
         {/* Premium Search Bar */}
-        <div className="search-bar w-full max-w-3xl glass-panel p-2 flex flex-col md:flex-row gap-2 mb-12">
-          <div className="flex-1 flex items-center gap-3 px-4 py-3 bg-white/5 rounded-xl border border-white/5">
-            <Search className="text-gray-400" size={20} />
+        <div className="search-bar w-full max-w-3xl glass-panel p-1.5 flex flex-col md:flex-row gap-1.5 mb-6 mx-auto">
+          <div className="flex-1 flex items-center gap-2 px-3 py-2 bg-white/5 rounded-xl border border-white/5">
+            <Search className="text-gray-400" size={16} />
             <input 
               type="text" 
-              placeholder="Search by city, brand, or revenue..." 
-              className="bg-transparent border-none outline-none text-white w-full placeholder:text-gray-500 font-medium"
+              placeholder="Search city, brand..." 
+              className="bg-transparent border-none outline-none text-white w-full placeholder:text-gray-500 font-medium text-sm"
             />
           </div>
           <div className="w-px bg-white/10 hidden md:block"></div>
-          <div className="w-full md:w-48 flex items-center gap-3 px-4 py-3 bg-white/5 rounded-xl border border-white/5">
-            <MapPin className="text-gray-400" size={20} />
-            <select className="bg-transparent border-none outline-none text-white w-full appearance-none font-medium cursor-pointer">
-              <option value="all" className="bg-dark-800">Any Location</option>
+          <div className="w-full md:w-40 flex items-center gap-2 px-3 py-2 bg-white/5 rounded-xl border border-white/5">
+            <MapPin className="text-gray-400" size={16} />
+            <select className="bg-transparent border-none outline-none text-white w-full appearance-none font-medium cursor-pointer text-sm">
+              <option value="all" className="bg-dark-800">Any</option>
               <option value="mumbai" className="bg-dark-800">Mumbai</option>
               <option value="bangalore" className="bg-dark-800">Bangalore</option>
-              <option value="delhi" className="bg-dark-800">Delhi NCR</option>
+              <option value="delhi" className="bg-dark-800">Delhi</option>
+              <option value="hyderabad" className="bg-dark-800">Hyderabad</option>
             </select>
           </div>
-          <button className="primary-button w-full md:w-auto h-full min-h-[3rem] px-8 py-3 rounded-xl flex justify-center items-center">
-            Explore
-          </button>
+          <Link to="/explore" className="primary-button w-full md:w-auto h-full min-h-[2.5rem] px-6 py-2 rounded-xl flex justify-center items-center text-sm font-bold">
+            Search
+          </Link>
         </div>
 
-        {/* Category Chips */}
-        <div className="flex flex-wrap justify-center gap-3">
-          {['Independent Cafes', 'Cloud Kitchens', 'Franchise Available', 'Revenue > ₹50L/yr'].map((cat, i) => (
-            <button key={i} className="category-chip px-5 py-2 rounded-full bg-white/5 border border-white/10 text-sm font-medium text-gray-300 hover:bg-white/10 hover:text-white hover:border-primary/50 transition-all backdrop-blur-sm flex items-center gap-2">
-              {i === 3 && <TrendingUp size={14} className="text-primary" />}
-              {cat}
-            </button>
-          ))}
+        {/* Trending Searches */}
+        <div className="hero-anim mb-6">
+          <p className="text-[10px] text-gray-500 uppercase tracking-widest font-bold mb-2">Trending Searches</p>
+          <div className="flex flex-wrap justify-center gap-2 max-w-xl mx-auto">
+            {['Starbucks Franchise', 'Cloud Kitchen', 'Bakery', 'Cafe < ₹25L', 'Hyderabad', 'Bangalore'].map((tag, i) => (
+              <span key={i} className="px-2.5 py-1 rounded-full bg-dark-800/90 border border-white/20 text-[10px] font-medium text-gray-300 hover:text-primary hover:border-primary/50 transition-colors flex items-center gap-1 cursor-pointer">
+                <Coffee size={10} className="text-primary" /> {tag}
+              </span>
+            ))}
+          </div>
         </div>
+
+        {/* Quick Stats Grid */}
+        <div className="hero-anim w-full border-y border-white/10 py-4 mb-6 bg-dark-900/80">
+          <div className="max-w-4xl mx-auto grid grid-cols-4 gap-4">
+            <div>
+              <h3 className="text-xl md:text-2xl font-display font-bold text-white mb-1">₹1250Cr+</h3>
+              <p className="text-[9px] text-gray-400 uppercase tracking-widest font-bold hidden sm:block">Business Value</p>
+              <p className="text-[9px] text-gray-400 uppercase tracking-widest font-bold sm:hidden">Value</p>
+            </div>
+            <div>
+              <h3 className="text-xl md:text-2xl font-display font-bold text-white mb-1">18,000+</h3>
+              <p className="text-[9px] text-gray-400 uppercase tracking-widest font-bold hidden sm:block">Verified Buyers</p>
+              <p className="text-[9px] text-gray-400 uppercase tracking-widest font-bold sm:hidden">Buyers</p>
+            </div>
+            <div>
+              <h3 className="text-xl md:text-2xl font-display font-bold text-white mb-1">4200+</h3>
+              <p className="text-[9px] text-gray-400 uppercase tracking-widest font-bold hidden sm:block">Verified Sellers</p>
+              <p className="text-[9px] text-gray-400 uppercase tracking-widest font-bold sm:hidden">Sellers</p>
+            </div>
+            <div>
+              <h3 className="text-xl md:text-2xl font-display font-bold text-white mb-1">120+</h3>
+              <p className="text-[9px] text-gray-400 uppercase tracking-widest font-bold">Cities</p>
+            </div>
+          </div>
+        </div>
+
+        {/* Latest Activity Ticker */}
+        <div className="hero-anim flex flex-col md:flex-row flex-wrap justify-center items-center gap-3 mb-6">
+          <div className="bg-dark-800/90 border border-white/10 px-3 py-1.5 rounded-lg flex items-center gap-2">
+            <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></span>
+            <span className="text-xs text-gray-300">Bought a cafe in Bangalore <span className="text-[10px] text-gray-500 ml-1">2 min ago</span></span>
+          </div>
+          <div className="bg-dark-800/90 border border-white/10 px-3 py-1.5 rounded-lg flex items-center gap-2 hidden sm:flex">
+            <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></span>
+            <span className="text-xs text-gray-300">New Listing: Hyderabad <span className="text-[10px] text-primary font-bold ml-1">HOT</span></span>
+          </div>
+          <div className="bg-dark-800/90 border border-white/10 px-3 py-1.5 rounded-lg flex items-center gap-2 hidden lg:flex">
+            <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></span>
+            <span className="text-xs text-gray-300">Premium Franchise Added</span>
+          </div>
+        </div>
+
       </div>
     </div>
   );

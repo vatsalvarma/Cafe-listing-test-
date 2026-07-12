@@ -11,8 +11,11 @@ import {
   Clock,
   CheckCircle2,
   XCircle,
-  AlertCircle
+  AlertCircle,
+  Loader2
 } from 'lucide-react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import api from '../../utils/api';
 
 const MOCK_LEADS = [
   { id: 'L-1029', name: 'Rahul Sharma', phone: '+91 98765 43210', email: 'rahul.s@email.com', listing: 'The Artisanal Roastery', date: '2026-07-10', status: 'NEW' },
@@ -41,6 +44,33 @@ const getStatusBadge = (status: string) => {
 
 const LeadManagement = () => {
   const [searchTerm, setSearchTerm] = useState('');
+  const queryClient = useQueryClient();
+
+  const { data: leads, isLoading } = useQuery({
+    queryKey: ['seller-leads'],
+    queryFn: async () => {
+      const res = await api.get('/leads/seller');
+      return res.data;
+    }
+  });
+
+  const updateStatusMutation = useMutation({
+    mutationFn: async ({ id, status }: { id: number, status: string }) => {
+      await api.put(`/leads/${id}/status?status=${status}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['seller-leads'] });
+    }
+  });
+
+  const displayLeads = leads || [];
+  
+  // Basic search filter
+  const filteredLeads = displayLeads.filter((lead: any) => 
+    lead.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    lead.listingTitle?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    lead.email?.toLowerCase().includes(searchTerm.toLowerCase())
+  );
 
   return (
     <div className="space-y-6 h-full flex flex-col">
@@ -88,7 +118,19 @@ const LeadManagement = () => {
               </tr>
             </thead>
             <tbody className="divide-y divide-white/5">
-              {MOCK_LEADS.map((lead) => (
+              {isLoading ? (
+                <tr>
+                  <td colSpan={6} className="p-8 text-center">
+                    <Loader2 className="animate-spin text-primary mx-auto" size={32} />
+                  </td>
+                </tr>
+              ) : filteredLeads.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="p-8 text-center text-gray-400">
+                    No leads found.
+                  </td>
+                </tr>
+              ) : filteredLeads.map((lead: any) => (
                 <tr key={lead.id} className="hover:bg-white/5 transition-colors group">
                   <td className="p-4">
                     <div className="font-medium text-white mb-1">{lead.name}</div>
@@ -106,22 +148,31 @@ const LeadManagement = () => {
                   </td>
                   <td className="p-4">
                     <div className="text-sm font-medium text-primary cursor-pointer hover:underline">
-                      {lead.listing}
+                      {lead.listingTitle}
                     </div>
                   </td>
                   <td className="p-4 hidden sm:table-cell">
-                    <div className="text-sm text-gray-300">{lead.date}</div>
+                    <div className="text-sm text-gray-300">
+                      {lead.createdAt ? new Date(lead.createdAt).toLocaleDateString() : 'N/A'}
+                    </div>
                   </td>
                   <td className="p-4">
                     {getStatusBadge(lead.status)}
                   </td>
                   <td className="p-4 text-right">
                     <div className="flex items-center justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                      <select 
+                        value={lead.status}
+                        onChange={(e) => updateStatusMutation.mutate({ id: lead.id, status: e.target.value })}
+                        className="bg-dark-900 border border-white/10 rounded px-2 py-1 text-xs text-white"
+                        disabled={updateStatusMutation.isPending}
+                      >
+                        <option value="NEW">New</option>
+                        <option value="CONTACTED">Contacted</option>
+                        <option value="WON">Won</option>
+                      </select>
                       <button className="p-1.5 rounded bg-dark-800 text-gray-400 hover:text-white hover:bg-white/10 transition-colors" title="View Details">
                         <MessageCircle size={16} />
-                      </button>
-                      <button className="p-1.5 rounded bg-dark-800 text-gray-400 hover:text-white hover:bg-white/10 transition-colors">
-                        <MoreVertical size={16} />
                       </button>
                     </div>
                   </td>

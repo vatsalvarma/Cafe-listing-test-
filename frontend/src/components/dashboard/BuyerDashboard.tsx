@@ -8,33 +8,13 @@ import {
   MessageSquare,
   ArrowRight,
   Store,
-  Star
+  Star,
+  Loader2
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
+import api from '../../utils/api';
 import ListingCard from '../listings/ListingCard';
-
-const SAVED_LISTINGS = [
-  {
-    id: 1,
-    title: "The Artisanal Roastery",
-    location: "Koramangala, Bangalore",
-    price: "45,00,000",
-    revenue: "8,50,000",
-    image: "https://images.unsplash.com/photo-1497935586351-b67a49e012bf?q=80&w=1000&auto=format&fit=crop",
-    isPremium: true,
-    isVerified: true
-  },
-  {
-    id: 2,
-    title: "Urban Cafe & Bakery",
-    location: "Bandra West, Mumbai",
-    price: "85,00,000",
-    revenue: "15,00,000",
-    image: "https://images.unsplash.com/photo-1559925393-8be0ec4767c8?q=80&w=1000&auto=format&fit=crop",
-    isPremium: true,
-    isVerified: true
-  }
-];
 
 const APPOINTMENTS = [
   { id: 1, listing: "The Artisanal Roastery", date: "July 14, 2026", time: "10:00 AM", status: "Upcoming", with: "Vasavi Corp" },
@@ -46,14 +26,37 @@ const MESSAGES = [
   { id: 2, listing: "Urban Cafe & Bakery", sender: "Priya Patel", preview: "Are you available for a call tomorrow?", time: "1 day ago", unread: false }
 ];
 
+
+
 const BuyerDashboard = () => {
+  const user = JSON.parse(localStorage.getItem('user') || '{}');
+
+  const { data: leads, isLoading: leadsLoading } = useQuery({
+    queryKey: ['buyer-leads'],
+    queryFn: async () => {
+      const res = await api.get('/leads/buyer');
+      return res.data;
+    }
+  });
+
+  const { data: savedListings, isLoading: savedLoading } = useQuery({
+    queryKey: ['saved-listings'],
+    queryFn: async () => {
+      const res = await api.get('/listings/saved');
+      return res.data;
+    }
+  });
+
+  const displayLeads = leads || [];
+  const displaySavedListings = savedListings || [];
+
   return (
     <div className="space-y-8">
       {/* Welcome Section */}
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
         <div>
-          <h2 className="text-2xl font-display font-bold text-white">Welcome back, Alex!</h2>
-          <p className="text-gray-400 text-sm">Here's an overview of your saved cafes and ongoing discussions.</p>
+          <h2 className="text-2xl font-display font-bold text-white">Welcome back, {user.firstName || 'Buyer'}!</h2>
+          <p className="text-gray-400 text-sm">Here's an overview of your active inquiries and saved cafes.</p>
         </div>
         <Link to="/" className="primary-button !py-2 !px-4 text-sm flex items-center gap-2">
           <Store size={16} /> Explore New Listings
@@ -68,7 +71,7 @@ const BuyerDashboard = () => {
               <Heart size={24} className="fill-primary/50" />
             </div>
           </div>
-          <h3 className="text-3xl font-display font-bold text-white mb-1">12</h3>
+          <h3 className="text-3xl font-display font-bold text-white mb-1">{displaySavedListings.length}</h3>
           <p className="text-sm text-gray-400 font-medium">Saved Listings</p>
         </motion.div>
         
@@ -88,8 +91,8 @@ const BuyerDashboard = () => {
               <MessageSquare size={24} />
             </div>
           </div>
-          <h3 className="text-3xl font-display font-bold text-white mb-1">4</h3>
-          <p className="text-sm text-gray-400 font-medium">Active Conversations</p>
+          <h3 className="text-3xl font-display font-bold text-white mb-1">{displayLeads.length}</h3>
+          <p className="text-sm text-gray-400 font-medium">Active Inquiries</p>
         </motion.div>
       </div>
 
@@ -103,16 +106,28 @@ const BuyerDashboard = () => {
           </div>
           
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            {SAVED_LISTINGS.map((listing, i) => (
-              <motion.div 
-                key={listing.id}
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ delay: i * 0.1 }}
-              >
-                <ListingCard {...listing} />
-              </motion.div>
-            ))}
+            {savedLoading ? (
+              <div className="col-span-1 md:col-span-2 flex justify-center py-10">
+                <Loader2 className="animate-spin text-primary" size={32} />
+              </div>
+            ) : displaySavedListings.length === 0 ? (
+              <div className="col-span-1 md:col-span-2 flex flex-col items-center justify-center py-10 text-gray-400">
+                <Heart size={48} className="text-white/10 mb-4" />
+                <p>No saved listings yet.</p>
+                <Link to="/" className="text-primary mt-2 text-sm hover:underline">Explore Marketplace</Link>
+              </div>
+            ) : (
+              displaySavedListings.map((listing: any, i: number) => (
+                <motion.div 
+                  key={listing.id}
+                  initial={{ opacity: 0, scale: 0.95 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ delay: i * 0.1 }}
+                >
+                  <ListingCard {...listing} />
+                </motion.div>
+              ))
+            )}
           </div>
         </div>
 
@@ -143,31 +158,36 @@ const BuyerDashboard = () => {
             </div>
           </motion.div>
 
-          {/* Messages Mini Widget */}
+          {/* Inquiries Widget */}
           <motion.div initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: 0.4 }} className="glass-panel p-6 bg-white/5 border border-white/5">
             <div className="flex justify-between items-center mb-6">
-              <h3 className="text-lg font-semibold text-white">Recent Messages</h3>
+              <h3 className="text-lg font-semibold text-white">Your Inquiries</h3>
               <button className="text-sm text-primary hover:text-white transition-colors font-medium">View All</button>
             </div>
-            <div className="space-y-4">
-              {MESSAGES.map((msg) => (
-                <div key={msg.id} className="flex gap-4 p-3 rounded-xl hover:bg-white/5 transition-colors cursor-pointer group">
-                  <div className="w-10 h-10 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold shrink-0">
-                    {msg.sender.charAt(0)}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex justify-between items-center mb-1">
-                      <h4 className={`text-sm truncate ${msg.unread ? 'font-bold text-white' : 'font-medium text-gray-300'}`}>{msg.sender}</h4>
-                      <span className="text-[10px] text-gray-500">{msg.time}</span>
-                    </div>
-                    <p className="text-xs text-primary mb-1 truncate">{msg.listing}</p>
-                    <p className={`text-xs truncate ${msg.unread ? 'text-gray-300 font-medium' : 'text-gray-500'}`}>{msg.preview}</p>
-                  </div>
-                  {msg.unread && (
-                    <div className="w-2 h-2 rounded-full bg-primary mt-2 shrink-0"></div>
-                  )}
+            <div className="space-y-4 max-h-[300px] overflow-y-auto custom-scrollbar pr-2">
+              {leadsLoading ? (
+                <div className="flex justify-center p-4">
+                  <Loader2 className="animate-spin text-primary" size={24} />
                 </div>
-              ))}
+              ) : displayLeads.length === 0 ? (
+                <p className="text-sm text-gray-400 text-center py-4">You haven't made any inquiries yet.</p>
+              ) : (
+                displayLeads.map((lead: any) => (
+                  <Link to={`/listings/${lead.listingId}`} key={lead.id} className="flex gap-4 p-3 rounded-xl hover:bg-white/5 transition-colors cursor-pointer group">
+                    <div className="w-10 h-10 rounded-full bg-primary/10 text-primary flex items-center justify-center font-bold shrink-0">
+                      {lead.listingTitle.charAt(0)}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <div className="flex justify-between items-center mb-1">
+                        <h4 className="text-sm truncate font-bold text-white">{lead.listingTitle}</h4>
+                        <span className="text-[10px] text-gray-500">{new Date(lead.createdAt).toLocaleDateString()}</span>
+                      </div>
+                      <p className="text-xs text-primary mb-1 uppercase tracking-wider">{lead.status}</p>
+                      <p className="text-xs truncate text-gray-400">You: "{lead.message}"</p>
+                    </div>
+                  </Link>
+                ))
+              )}
             </div>
           </motion.div>
           

@@ -114,7 +114,7 @@ const DashboardLayout = ({ children, role = 'seller' }: { children: React.ReactN
               }
 
               const Icon = item.icon!;
-              const isActive = location.pathname === item.path || (item.path !== '/dashboard' && location.pathname.startsWith(item.path));
+              const isActive = item.path && (location.pathname === item.path || (item.path !== '/dashboard' && location.pathname.startsWith(item.path)));
 
               return (
                 <Link

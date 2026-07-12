@@ -70,7 +70,7 @@ const Navbar = () => {
 
             {/* Desktop Navigation */}
             <div className="hidden md:flex items-center gap-8">
-              <Link to="/buy" className="text-sm font-medium text-gray-300 hover:text-white transition-colors">Buy</Link>
+              <Link to="/explore" className="text-sm font-medium text-gray-300 hover:text-white transition-colors">Buy</Link>
               <Link to="/franchise" className="text-sm font-medium text-gray-300 hover:text-white transition-colors">Franchise</Link>
               <Link to="/invest" className="text-sm font-medium text-gray-300 hover:text-white transition-colors">Invest</Link>
               
@@ -130,7 +130,7 @@ const Navbar = () => {
       {mobileMenuOpen && (
         <div className="fixed inset-0 z-40 bg-dark-900/95 backdrop-blur-xl md:hidden pt-24 px-6 pb-6 flex flex-col h-screen">
           <div className="flex flex-col gap-6 text-lg font-medium flex-1">
-            <Link to="/buy" className="text-white hover:text-primary transition-colors py-2 border-b border-white/10" onClick={() => setMobileMenuOpen(false)}>Buy a Cafe</Link>
+            <Link to="/explore" className="text-white hover:text-primary transition-colors py-2 border-b border-white/10" onClick={() => setMobileMenuOpen(false)}>Buy a Cafe</Link>
             <Link to="/franchise" className="text-white hover:text-primary transition-colors py-2 border-b border-white/10" onClick={() => setMobileMenuOpen(false)}>Franchise Opportunities</Link>
             <Link to="/invest" className="text-white hover:text-primary transition-colors py-2 border-b border-white/10" onClick={() => setMobileMenuOpen(false)}>Investments</Link>
             <Link to="/dashboard" className="text-white hover:text-primary transition-colors py-2 border-b border-white/10" onClick={() => setMobileMenuOpen(false)}>Dashboard</Link>

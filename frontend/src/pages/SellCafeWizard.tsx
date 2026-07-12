@@ -50,7 +50,8 @@ const SellCafeWizard = () => {
         seatingCapacity: data.seatingCapacity ? parseInt(data.seatingCapacity) : null,
         isFranchise: data.isFranchise || false,
         city: { name: data.city || 'Unknown' },
-        category: { name: data.category || 'cafe' }
+        category: { name: data.category || 'cafe' },
+        primaryImageUrl: "https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&q=80"
       };
       
       const response = await api.post('/listings', payload);

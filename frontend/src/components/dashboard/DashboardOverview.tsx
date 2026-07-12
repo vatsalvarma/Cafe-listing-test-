@@ -1,4 +1,6 @@
+import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
+import { useLocation } from 'react-router-dom';
 import { 
   Eye, 
   MousePointerClick, 
@@ -47,7 +49,30 @@ const STATS = [
   { label: 'Total Revenue', value: '₹2.4Cr', change: '+18.2%', isPositive: true, icon: TrendingUp },
 ];
 
+const MY_LISTINGS = [
+  { id: 1, title: 'The Artisanal Roastery', status: 'Active', price: '₹45L', views: 1240, leads: 12, image: 'https://images.unsplash.com/photo-1497935586351-b67a49e012bf?q=80&w=400&auto=format&fit=crop' },
+  { id: 2, title: 'Urban Cafe & Bakery', status: 'Active', price: '₹85L', views: 890, leads: 8, image: 'https://images.unsplash.com/photo-1559925393-8be0ec4767c8?q=80&w=400&auto=format&fit=crop' },
+  { id: 3, title: 'Cloud Kitchen Hub', status: 'Draft', price: '₹25L', views: 0, leads: 0, image: 'https://images.unsplash.com/photo-1556740714-a8395b3bf30f?q=80&w=400&auto=format&fit=crop' },
+  { id: 4, title: 'Sunset Boulevard Bistro', status: 'Sold', price: '₹1.2Cr', views: 3400, leads: 45, image: 'https://images.unsplash.com/photo-1554118811-1e0d58224f24?q=80&w=400&auto=format&fit=crop' },
+];
+
+const RECENT_INTERACTIONS = [
+  { type: 'lead', title: 'New inquiry for "The Artisanal Roastery"', desc: 'Sarah Jenkins is interested in viewing the property.', time: '2 hours ago' },
+  { type: 'message', title: 'Message from Mike Ross', desc: 'Can we negotiate the price for Urban Cafe?', time: '5 hours ago' },
+  { type: 'lead', title: 'New lead for "Urban Cafe & Bakery"', desc: 'Harvey Specter downloaded the financial report.', time: '1 day ago' },
+  { type: 'message', title: 'Message from Jessica Pearson', desc: 'I would like to schedule a call regarding the franchise.', time: '2 days ago' }
+];
+
 const DashboardOverview = () => {
+  const [activeTab, setActiveTab] = useState('Active');
+  const location = useLocation();
+
+  useEffect(() => {
+    if (location.pathname.includes('drafts')) setActiveTab('Draft');
+    else if (location.pathname.includes('sold')) setActiveTab('Sold');
+    else if (location.pathname.includes('listings')) setActiveTab('Active');
+  }, [location.pathname]);
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-8">
@@ -92,6 +117,62 @@ const DashboardOverview = () => {
           </motion.div>
         ))}
       </div>
+
+      {/* My Listings Section */}
+      <motion.div 
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.3, duration: 0.5 }}
+        className="glass-panel p-6 bg-white/5 border border-white/5"
+      >
+        <div className="flex justify-between items-center mb-6">
+          <h3 className="text-lg font-semibold text-white">My Listings</h3>
+          <div className="flex gap-2">
+            {['Active', 'Draft', 'Sold'].map(tab => (
+              <button 
+                key={tab}
+                onClick={() => setActiveTab(tab)}
+                className={`px-4 py-1.5 rounded-lg text-sm font-medium transition-colors ${activeTab === tab ? 'bg-primary/20 text-primary border border-primary/30' : 'bg-dark-800 text-gray-400 border border-white/5 hover:text-white'}`}
+              >
+                {tab}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {MY_LISTINGS.filter(l => l.status === activeTab).map(listing => (
+            <div key={listing.id} className="bg-dark-800 rounded-xl overflow-hidden border border-white/5 hover:border-white/20 transition-all flex flex-col">
+              <div className="h-32 w-full overflow-hidden relative">
+                <img src={listing.image} alt={listing.title} className="w-full h-full object-cover" />
+                <div className="absolute top-2 right-2 px-2 py-1 bg-black/60 backdrop-blur-md rounded text-xs font-bold text-white border border-white/10 uppercase">
+                  {listing.status}
+                </div>
+              </div>
+              <div className="p-4 flex flex-col flex-1">
+                <h4 className="text-white font-bold mb-1 truncate">{listing.title}</h4>
+                <p className="text-primary font-bold text-sm mb-4">{listing.price}</p>
+                <div className="mt-auto flex justify-between border-t border-white/5 pt-3">
+                  <div className="text-center">
+                    <p className="text-xs text-gray-500 uppercase">Views</p>
+                    <p className="text-sm text-gray-300 font-medium">{listing.views}</p>
+                  </div>
+                  <div className="text-center">
+                    <p className="text-xs text-gray-500 uppercase">Leads</p>
+                    <p className="text-sm text-gray-300 font-medium">{listing.leads}</p>
+                  </div>
+                  <button className="text-xs font-medium text-primary hover:underline self-end">Edit</button>
+                </div>
+              </div>
+            </div>
+          ))}
+          {MY_LISTINGS.filter(l => l.status === activeTab).length === 0 && (
+            <div className="col-span-full py-8 text-center text-gray-500">
+              No {activeTab.toLowerCase()} listings found.
+            </div>
+          )}
+        </div>
+      </motion.div>
 
       {/* Charts Section */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -175,22 +256,22 @@ const DashboardOverview = () => {
         className="glass-panel p-6 bg-white/5 border border-white/5"
       >
         <div className="flex justify-between items-center mb-6">
-          <h3 className="text-lg font-semibold text-white">Recent Interactions</h3>
+          <h3 className="text-lg font-semibold text-white">Recent Leads & Messages</h3>
           <button className="text-sm text-primary hover:text-white transition-colors font-medium">View All</button>
         </div>
         
         <div className="space-y-4">
-          {[1, 2, 3].map((_, i) => (
+          {RECENT_INTERACTIONS.map((interaction, i) => (
             <div key={i} className="flex items-center gap-4 p-4 rounded-xl bg-dark-800 border border-white/5 hover:border-white/10 transition-colors">
-              <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary shrink-0">
-                <MessageSquare size={18} />
+              <div className={`w-10 h-10 rounded-full flex items-center justify-center shrink-0 ${interaction.type === 'message' ? 'bg-blue-500/10 text-blue-400' : 'bg-primary/10 text-primary'}`}>
+                {interaction.type === 'message' ? <MessageSquare size={18} /> : <Users size={18} />}
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-medium text-white truncate">New inquiry for "The Artisanal Roastery"</p>
-                <p className="text-xs text-gray-400 truncate">Sarah Jenkins is interested in viewing the property.</p>
+                <p className="text-sm font-medium text-white truncate">{interaction.title}</p>
+                <p className="text-xs text-gray-400 truncate">{interaction.desc}</p>
               </div>
               <div className="text-right shrink-0 hidden sm:block">
-                <p className="text-xs font-medium text-gray-300">2 hours ago</p>
+                <p className="text-xs font-medium text-gray-300">{interaction.time}</p>
                 <p className="text-xs text-primary cursor-pointer hover:underline">Reply</p>
               </div>
             </div>

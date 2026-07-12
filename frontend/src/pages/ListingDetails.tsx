@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useParams, Link } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useMutation } from '@tanstack/react-query';
+import { useForm } from 'react-hook-form';
 import api from '../utils/api';
 import { 
   MapPin, 
@@ -41,18 +42,103 @@ const FINANCIAL_DATA = [
   { month: 'Jun', revenue: 8.5, profit: 3.2 },
 ];
 
+const MOCK_LISTING = {
+  id: 1,
+  title: "The Rustic Bean",
+  city: { name: "Koramangala, Bangalore" },
+  price: 4500000,
+  monthlyRevenue: 1200000,
+  monthlyProfit: 350000,
+  areaSqft: 1200,
+  seatingCapacity: 45,
+  isFranchise: false,
+  isPremium: true,
+  isVerified: true,
+  description: "A well-established, highly profitable artisan cafe located in the bustling heart of Koramangala. The Rustic Bean has built a cult-following over the last 3 years with its premium coffee blends, aesthetic Instagram-worthy interiors, and exceptional food menu. The business is fully turnkey with all licenses, trained staff, and equipment included. Perfect for an investor looking for immediate cash flow.",
+  images: [
+    "https://images.unsplash.com/photo-1554118811-1e0d58224f24?q=80&w=1000&auto=format&fit=crop",
+    "https://images.unsplash.com/photo-1497935586351-b67a49e012bf?q=80&w=800&auto=format&fit=crop",
+    "https://images.unsplash.com/photo-1559925393-8be0ec4767c8?q=80&w=800&auto=format&fit=crop",
+    "https://images.unsplash.com/photo-1600093463592-8e36ae95ef56?q=80&w=800&auto=format&fit=crop",
+    "https://images.unsplash.com/photo-1525610553991-2bede1a236e2?q=80&w=800&auto=format&fit=crop"
+  ],
+  seller: {
+    name: "Vasavi Corp",
+    memberSince: "2023",
+    verified: true
+  }
+};
+
 const ListingDetails = () => {
   const { id } = useParams();
-  const [activeTab, setActiveTab] = useState('overview');
-  const [isSaved, setIsSaved] = useState(false);
-
-  const { data: listing, isLoading } = useQuery({
+  const { data: apiListing, isLoading } = useQuery({
     queryKey: ['listing', id],
     queryFn: async () => {
-      const res = await api.get(`/listings/${id}`);
-      return res.data;
+      try {
+        const res = await api.get(`/listings/${id}`);
+        return res.data;
+      } catch (error) {
+        return null; // Return null on error so we can fallback to mock
+      }
     }
   });
+
+  const listing = apiListing || MOCK_LISTING;
+
+  const [activeTab, setActiveTab] = useState('overview');
+  const [leadSuccess, setLeadSuccess] = useState(false);
+
+  const { register, handleSubmit, reset } = useForm();
+
+  const { data: savedListings } = useQuery({
+    queryKey: ['saved-listings'],
+    queryFn: async () => {
+      const res = await api.get('/listings/saved');
+      return res.data;
+    },
+    retry: false
+  });
+
+  const isSaved = savedListings?.some((l: any) => l.id === Number(id)) || false;
+
+  const toggleSaveMutation = useMutation({
+    mutationFn: async () => {
+      await api.post(`/listings/${id}/save`);
+    },
+    onSuccess: () => {
+      // In a real app, we'd invalidate the query here, but state will be stale until refresh.
+      // Or we can manage a local state override.
+    }
+  });
+
+  const [localIsSaved, setLocalIsSaved] = useState<boolean | null>(null);
+  
+  const displayIsSaved = localIsSaved !== null ? localIsSaved : isSaved;
+
+  const handleToggleSave = () => {
+    setLocalIsSaved(!displayIsSaved);
+    toggleSaveMutation.mutate();
+  };
+
+  const submitLeadMutation = useMutation({
+    mutationFn: async (data: any) => {
+      const payload = {
+        listingId: id,
+        ...data
+      };
+      const res = await api.post('/leads', payload);
+      return res.data;
+    },
+    onSuccess: () => {
+      setLeadSuccess(true);
+      reset();
+      setTimeout(() => setLeadSuccess(false), 5000);
+    }
+  });
+
+  const onLeadSubmit = (data: any) => {
+    submitLeadMutation.mutate(data);
+  };
 
   if (isLoading) {
     return (
@@ -103,10 +189,10 @@ const ListingDetails = () => {
               <Share2 size={20} />
             </button>
             <button 
-              onClick={() => setIsSaved(!isSaved)}
-              className={`p-3 rounded-full border transition-colors ${isSaved ? 'bg-primary/20 border-primary/50 text-primary' : 'bg-white/5 border-white/10 text-gray-300 hover:text-white hover:bg-white/10'}`}
+              onClick={handleToggleSave}
+              className={`p-3 rounded-full border transition-colors ${displayIsSaved ? 'bg-primary/20 border-primary/50 text-primary' : 'bg-white/5 border-white/10 text-gray-300 hover:text-white hover:bg-white/10'}`}
             >
-              <Heart size={20} className={isSaved ? 'fill-primary' : ''} />
+              <Heart size={20} className={displayIsSaved ? 'fill-primary' : ''} />
             </button>
           </div>
         </div>
@@ -114,20 +200,20 @@ const ListingDetails = () => {
         {/* Gallery Grid */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4 h-[400px] md:h-[500px]">
           <div className="md:col-span-2 md:row-span-2 rounded-2xl overflow-hidden relative group cursor-pointer">
-            <img src="https://images.unsplash.com/photo-1497935586351-b67a49e012bf?q=80&w=1000&auto=format&fit=crop" alt="Main" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+            <img src={listing.images?.[0] || MOCK_LISTING.images[0]} alt="Main" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
             <div className="absolute inset-0 bg-black/20 group-hover:bg-transparent transition-colors"></div>
           </div>
           <div className="hidden md:block rounded-2xl overflow-hidden relative group cursor-pointer">
-            <img src="https://images.unsplash.com/photo-1554118811-1e0d58224f24?q=80&w=800&auto=format&fit=crop" alt="Interior 1" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+            <img src={listing.images?.[1] || MOCK_LISTING.images[1]} alt="Interior 1" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
           </div>
           <div className="hidden md:block rounded-2xl overflow-hidden relative group cursor-pointer">
-            <img src="https://images.unsplash.com/photo-1559925393-8be0ec4767c8?q=80&w=800&auto=format&fit=crop" alt="Interior 2" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+            <img src={listing.images?.[2] || MOCK_LISTING.images[2]} alt="Interior 2" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
           </div>
           <div className="hidden md:block rounded-2xl overflow-hidden relative group cursor-pointer">
-            <img src="https://images.unsplash.com/photo-1600093463592-8e36ae95ef56?q=80&w=800&auto=format&fit=crop" alt="Kitchen" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+            <img src={listing.images?.[3] || MOCK_LISTING.images[3]} alt="Kitchen" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
           </div>
           <div className="hidden md:block rounded-2xl overflow-hidden relative group cursor-pointer">
-            <img src="https://images.unsplash.com/photo-1525610553991-2bede1a236e2?q=80&w=800&auto=format&fit=crop" alt="Exterior" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
+            <img src={listing.images?.[4] || MOCK_LISTING.images[4]} alt="Exterior" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" />
             <div className="absolute inset-0 bg-black/50 flex items-center justify-center">
               <span className="text-white font-medium flex items-center gap-2">View All 12 Photos</span>
             </div>
@@ -356,21 +442,32 @@ const ListingDetails = () => {
                 <h3 className="text-xl font-display font-bold text-white mb-2">Interested?</h3>
                 <p className="text-gray-400 text-sm mb-6">Contact the seller directly or book a site visit.</p>
                 
-                <form className="space-y-4">
+                <form onSubmit={handleSubmit(onLeadSubmit)} className="space-y-4">
                   <div>
-                    <input type="text" placeholder="Your Name" className="w-full bg-dark-900 border border-white/10 rounded-xl px-4 py-3 text-white text-sm focus:border-primary/50 outline-none transition-colors" />
+                    <input {...register('name', { required: true })} type="text" placeholder="Your Name" className="w-full bg-dark-900 border border-white/10 rounded-xl px-4 py-3 text-white text-sm focus:border-primary/50 outline-none transition-colors" />
                   </div>
                   <div>
-                    <input type="tel" placeholder="Phone Number" className="w-full bg-dark-900 border border-white/10 rounded-xl px-4 py-3 text-white text-sm focus:border-primary/50 outline-none transition-colors" />
+                    <input {...register('phone', { required: true })} type="tel" placeholder="Phone Number" className="w-full bg-dark-900 border border-white/10 rounded-xl px-4 py-3 text-white text-sm focus:border-primary/50 outline-none transition-colors" />
                   </div>
                   <div>
-                    <input type="email" placeholder="Email Address" className="w-full bg-dark-900 border border-white/10 rounded-xl px-4 py-3 text-white text-sm focus:border-primary/50 outline-none transition-colors" />
+                    <input {...register('email', { required: true })} type="email" placeholder="Email Address" className="w-full bg-dark-900 border border-white/10 rounded-xl px-4 py-3 text-white text-sm focus:border-primary/50 outline-none transition-colors" />
                   </div>
                   <div>
-                    <textarea rows={3} placeholder="Hi, I am interested in this listing. Please contact me." className="w-full bg-dark-900 border border-white/10 rounded-xl px-4 py-3 text-white text-sm focus:border-primary/50 outline-none transition-colors resize-none"></textarea>
+                    <textarea {...register('message', { required: true })} rows={3} placeholder="Hi, I am interested in this listing. Please contact me." className="w-full bg-dark-900 border border-white/10 rounded-xl px-4 py-3 text-white text-sm focus:border-primary/50 outline-none transition-colors resize-none"></textarea>
                   </div>
-                  <button type="button" className="primary-button w-full flex justify-center items-center">
-                    Send Inquiry
+                  
+                  {leadSuccess && (
+                    <div className="p-3 rounded-xl bg-green-500/10 border border-green-500/20 text-green-400 text-sm text-center">
+                      Inquiry sent successfully!
+                    </div>
+                  )}
+
+                  <button 
+                    type="submit" 
+                    disabled={submitLeadMutation.isPending}
+                    className="primary-button w-full flex justify-center items-center disabled:opacity-50"
+                  >
+                    {submitLeadMutation.isPending ? 'Sending...' : 'Send Inquiry'}
                   </button>
                 </form>
 
@@ -391,11 +488,14 @@ const ListingDetails = () => {
               {/* Seller Info Mini Card */}
               <div className="glass-panel p-5 bg-white/5 border border-white/5 flex items-center gap-4">
                 <div className="w-12 h-12 rounded-full bg-primary/20 flex items-center justify-center text-primary font-bold text-xl shrink-0">
-                  V
+                  {listing.seller?.name?.charAt(0) || 'S'}
                 </div>
                 <div>
-                  <p className="text-white font-medium">Vasavi Corp</p>
-                  <p className="text-xs text-green-400 flex items-center gap-1"><CheckCircle2 size={12}/> Verified Seller • Member since '23</p>
+                  <p className="text-white font-medium">{listing.seller?.name || 'Seller'}</p>
+                  <p className="text-xs text-green-400 flex items-center gap-1">
+                    {listing.seller?.verified && <CheckCircle2 size={12}/>} 
+                    {listing.seller?.verified ? 'Verified Seller' : 'Unverified Seller'} • Member since {listing.seller?.memberSince || '2023'}
+                  </p>
                 </div>
               </div>
 

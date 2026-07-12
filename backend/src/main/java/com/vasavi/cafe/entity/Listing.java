@@ -75,6 +75,9 @@ public class Listing {
     @Column(length = 20)
     private ListingStatus status = ListingStatus.DRAFT;
 
+    @Column(name = "primary_image_url")
+    private String primaryImageUrl;
+
     @CreationTimestamp
     @Column(name = "created_at", updatable = false)
     private LocalDateTime createdAt;
@@ -84,6 +87,3 @@ public class Listing {
     private LocalDateTime updatedAt;
 }
 
-enum ListingStatus {
-    DRAFT, ACTIVE, SOLD, INACTIVE
-}
